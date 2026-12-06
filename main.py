@@ -36,6 +36,17 @@ def main():
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(text + "\n")
+    # Read-back guard: prove the write landed fully and decodes as UTF-8.
+    try:
+        with open(path, "r", encoding="utf-8", newline="") as f:
+            written = f.read()
+    except UnicodeDecodeError:
+        raise SystemExit("entry.txt failed read-back verification: not valid UTF-8")
+    if written != text + "\n" or len(written) != len(text) + 1:
+        raise SystemExit(
+            "entry.txt failed read-back verification: wrote %d chars, "
+            "read back %d" % (len(text) + 1, len(written))
+        )
 
 
 if __name__ == "__main__":
